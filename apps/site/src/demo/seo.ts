@@ -44,6 +44,22 @@ export function softwareSourceCode(
   }
 }
 
+const INDEX_HTML_SUFFIX = '/index.html'
+
+/** Directory URL for an explicit `index.html` path. GitHub Pages serves that file as 200. */
+export function directoryUrlForIndexHtml(pathname: string): string | null {
+  if (!pathname.toLowerCase().endsWith(INDEX_HTML_SUFFIX)) {
+    return null
+  }
+
+  return pathname.slice(0, pathname.length - (INDEX_HTML_SUFFIX.length - 1))
+}
+
+/** Parser-blocking redirect from `/index.html` to the directory URL Google is asked to index. */
+export function indexHtmlRedirectScript(): string {
+  return `(function(){var path=location.pathname;var marker="/index.html";if(path.toLowerCase().slice(-marker.length)===marker){location.replace(path.slice(0,path.length-(marker.length-1))+location.search+location.hash)}})();`
+}
+
 function withTrailingSlash(path: string): string {
   return path.endsWith('/') ? path : `${path}/`
 }

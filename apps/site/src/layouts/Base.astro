@@ -1,7 +1,7 @@
 ---
 import '../styles/site.css'
 import type { DemoFramework, DemoLocale } from '../demo/settings'
-import { hreflangLinks, pageHref, seoCopy, softwareSourceCode } from '../demo/seo'
+import { hreflangLinks, indexHtmlRedirectScript, pageHref, seoCopy, softwareSourceCode } from '../demo/seo'
 import { localePath, sitePath, switchLocalePath, t, withBase } from '../demo/i18n'
 
 interface Props {
@@ -30,6 +30,7 @@ const ogImageAlt = locale === 'ru'
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
+    <script is:inline set:html={indexHtmlRedirectScript()} />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
