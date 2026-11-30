@@ -57,7 +57,15 @@ export function directoryUrlForIndexHtml(pathname: string): string | null {
 
 /** Parser-blocking redirect from `/index.html` to the directory URL Google is asked to index. */
 export function indexHtmlRedirectScript(): string {
-  return `(function(){var path=location.pathname;var marker="/index.html";if(path.toLowerCase().slice(-marker.length)===marker){location.replace(path.slice(0,path.length-(marker.length-1))+location.search+location.hash)}})();`
+  return [
+    '(function(){',
+    'var path=location.pathname;',
+    'var marker="/index.html";',
+    'if(path.toLowerCase().slice(-marker.length)===marker){',
+    'location.replace(path.slice(0,path.length-(marker.length-1))+location.search+location.hash)',
+    '}',
+    '})();',
+  ].join('')
 }
 
 function withTrailingSlash(path: string): string {
