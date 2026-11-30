@@ -53,6 +53,7 @@ describe('site assets', () => {
     expect(base).toMatch(/seoCopy/)
     expect(base).toMatch(/name="description"/)
     expect(base).toMatch(/rel="canonical"/)
+    expect(base).toMatch(/indexHtmlRedirectScript/)
     expect(base).toMatch(/hreflang/)
     expect(base).toMatch(/property="og:title"/)
     expect(base).toMatch(/property="og:description"/)

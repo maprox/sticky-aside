@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 
 import * as seo from '#site/demo/seo.ts'
 import {
+  directoryUrlForIndexHtml,
   hreflangLinks,
+  indexHtmlRedirectScript,
   pageHref,
   renderRobotsTxt,
   renderSitemapXml,
@@ -129,6 +131,52 @@ describe('renderSitemapXml', () => {
     expect(xml).toContain('<?xml version="1.0" encoding="UTF-8"?>')
     expect(xml).toContain('<loc>https://docs.example/</loc>')
     expect(xml).toContain('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"')
+  })
+})
+
+describe('directoryUrlForIndexHtml', () => {
+  it('maps an explicit index.html path onto the directory URL', () => {
+    expect(directoryUrlForIndexHtml('/index.html')).toBe('/')
+    expect(directoryUrlForIndexHtml('/vue/index.html')).toBe('/vue/')
+    expect(directoryUrlForIndexHtml('/ru/angular/index.html')).toBe('/ru/angular/')
+    expect(directoryUrlForIndexHtml('/Index.HTML')).toBe('/')
+  })
+
+  it('leaves directory URLs alone', () => {
+    expect(directoryUrlForIndexHtml('/')).toBeNull()
+    expect(directoryUrlForIndexHtml('/vue/')).toBeNull()
+    expect(directoryUrlForIndexHtml('/ru/')).toBeNull()
+    expect(directoryUrlForIndexHtml('/index.html/')).toBeNull()
+  })
+})
+
+describe('indexHtmlRedirectScript', () => {
+  function redirect(pathname: string, search = '', hash = ''): string | null {
+    let target: string | null = null
+    const location = {
+      pathname,
+      search,
+      hash,
+      replace(url: string) {
+        target = url
+      },
+    }
+    const run = new Function('location', indexHtmlRedirectScript())
+    run(location)
+
+    return target
+  }
+
+  it('replaces index.html with the directory and keeps the query and hash', () => {
+    expect(redirect('/index.html', '?utm=1', '#demo')).toBe('/?utm=1#demo')
+    expect(redirect('/vue/index.html')).toBe('/vue/')
+    expect(redirect('/ru/react/index.html', '?x=2', '')).toBe('/ru/react/?x=2')
+  })
+
+  it('does not navigate a canonical directory URL', () => {
+    expect(redirect('/')).toBeNull()
+    expect(redirect('/vue/')).toBeNull()
+    expect(redirect('/ru/angular/')).toBeNull()
   })
 })
 
